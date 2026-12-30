@@ -347,6 +347,17 @@ class SourceTest extends TestCase
      * Regeln aus kachel-html-sdk.md: kein color-scheme an der Seite, Kernel-Konstanten nur per defined(), Zurück-Workaround,
      * erstes Zeichnen erst mit den nachgeschobenen Daten.
      */
+    public function testHistoryIsKeptPerMeasurement(): void
+    {
+        // Symcon sendet jede Antwort an alle offenen Kacheln. Ersetzt eine Antwort die Daten des ganzen Zeitraums,
+        // verdrängen sich zwei Kacheln mit verschiedener Auswahl gegenseitig und fragen endlos nach.
+        $Js = file_get_contents(__DIR__ . '/../libs/tile/ups.js');
+        $this->assertDoesNotMatchRegularExpression('/history\[msg\.range\]\s*=\s*msg\b/', $Js);
+        $this->assertStringContainsString('(msg.idents || []).forEach(id => {', $Js);
+        // Das Alter der Daten nie aus der Uhr des Servers und der des Browsers berechnen
+        $this->assertDoesNotMatchRegularExpression('/now - [\w.\[\]]*stamp/', $Js);
+    }
+
     public function testTileRules(): void
     {
         $Css = file_get_contents(__DIR__ . '/../libs/tile/tile.css');

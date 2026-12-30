@@ -214,6 +214,9 @@ button.row { width: 100%; text-align: left; }
 .row .val { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .group.channels { flex: 0 1 auto; max-height: 42%; }
 .size-wide .group.channels { max-height: 30%; }
+/* Knapp über der Schwelle zu „wide“ sind 34 % für Bezeichnung, Balken und Wert zu schmal */
+.size-wide .cols > .col.side { min-width: 208px; }
+.size-wide .seg button { padding: 3px 8px; }
 .size-wide .chart { flex-basis: 40px; min-height: 40px; }
 .size-wide .channels .row { min-height: 30px; padding: 3px 8px; }
 /* Kleine Kachel: Wert, Zeitraum und ein Graph; die Zeitachse entfällt zugunsten des Graphen */
@@ -231,6 +234,9 @@ button.row { width: 100%; text-align: left; }
 .side .kpi { flex: 0 1 auto; padding: 10px 0; }
 .flags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; flex: none; }
 .rows { display: flex; flex-direction: column; gap: 4px; }
+/* Der Wert bleibt immer lesbar: Reicht die Breite nicht, gibt zuerst der Balken und dann die Bezeichnung nach */
 .side .meter { padding-right: 8px; }
-.side .meter .mlabel { width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side .meter .bar { min-width: 20px; }
+.side .meter .mvalue { flex: none; }
+.side .meter .mlabel { width: auto; flex: 0 1 88px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .controls { display: flex; flex-wrap: wrap; gap: 6px; }

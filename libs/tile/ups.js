@@ -25,8 +25,12 @@
   };
   let range = load('range', '2h');
   let picked = load('series', null); // null = Vorauswahl der Instanz
-  const history = {};                // Zeitraum -> letzte Verlaufsdaten
+  // Verlaufsdaten je Zeitraum und Messwert. Symcon sendet jede Antwort an alle offenen Kacheln der Instanz, also auch an
+  // solche mit anderer Auswahl. Eine Antwort ersetzt deshalb nur die Messwerte, die sie enthält; sonst verdrängen sich
+  // zwei Kacheln gegenseitig die Daten und fordern sie endlos neu an.
+  const history = {};
   let pending = { request: '', at: 0 };
+  let refreshTimer = 0;
 
   const find = (data, id) => (data.values || []).find(v => v.id === id);
   // Messwert zu einer Rolle (Akkuladung, Auslastung …); die Zuordnung zum Ident liefert das Modul
@@ -55,12 +59,19 @@
   };
 
   // Verlaufsdaten anfordern, wenn die Kachel Graphen zeigt und ihr Stand zu alt ist oder ein gewählter Messwert fehlt
-  function requestHistory() {
+  // Neue Messwerte erreichen alle offenen Kacheln gleichzeitig. Das Auffrischen vorhandener Daten beginnt deshalb zufällig
+  // verzögert: Die Antwort an die erste Kachel gilt auch für die übrigen mit gleicher Auswahl. Fehlende Daten sofort.
+  function requestHistory(immediately) {
     const ids = selected(UPS.data).map(v => v.id);
     if (UPS.size === 'mini' || !ids.length) return;
     const now = Date.now() / 1000;
-    const have = history[range];
-    if (have && (now - have.stamp) < rangeInfo(UPS.data).refresh && ids.every(id => (have.idents || []).indexOf(id) >= 0)) return;
+    const have = history[range] || {}, refresh = rangeInfo(UPS.data).refresh;
+    // Das Alter zählt ab dem Empfang: Die Uhren von Server und Browser können voneinander abweichen
+    if (ids.every(id => have[id] && (now - have[id].received) < refresh)) return;
+    if (!immediately && ids.every(id => have[id])) {
+      if (!refreshTimer) refreshTimer = setTimeout(() => { refreshTimer = 0; requestHistory(true); }, Math.random() * 2000);
+      return;
+    }
     const request = range + '|' + ids.join(',');
     if (pending.request === request && (now - pending.at) < 20) return;
     pending = { request: request, at: now };
@@ -70,10 +81,10 @@
   function chart(c, h) {
     const head = '<div class="chart" data-ch="' + esc(c.id) + '"><div class="clabel"><span class="cname">' + esc(T(c.name)) + '</span>';
     const note = text => head + '</div><div class="cnote">' + esc(T(text)) + '</div></div>';
-    if (!h || (h.idents || []).indexOf(c.id) < 0) return note('Loading');
-    if ((h.unlogged || []).indexOf(c.id) >= 0) return note('Not archived');
-    const values = (h.values || {})[c.id];
-    const numbers = (values || []).filter(v => v !== null);
+    if (!h) return note('Loading');
+    if (h.unlogged) return note('Not archived');
+    const values = h.values;
+    const numbers = values.filter(v => v !== null);
     if (!numbers.length) return note('No data');
     let min = Math.min.apply(null, numbers), max = Math.max.apply(null, numbers);
     const hi = max, lo = min;
@@ -101,13 +112,17 @@
       '<i class="cross" hidden></i></div>';
   }
 
+  // Jüngste Daten der gezeigten Messwerte, sie geben die Zeitachse vor
+  const newest = list => list.map(c => (history[range] || {})[c.id]).filter(Boolean).reduce((a, b) => a && a.stamp >= b.stamp ? a : b, null);
+
   function charts(data, limit) {
     let list = selected(data);
     if (!list.length) return '<div class="empty">' + esc(T(chartable(data).length ? 'No measurement selected' : 'No data')) + '</div>';
     if (limit) list = list.slice(0, limit);
-    const h = history[range];
+    const have = history[range] || {};
+    const h = newest(list);
     const axis = h ? '<div class="xaxis"><span>' + esc(clock(h.from)) + '</span><span class="now"></span><span>' + esc(clock(h.stamp)) + '</span></div>' : '';
-    return '<div class="charts">' + list.map(c => chart(c, h)).join('') + '</div>' + axis;
+    return '<div class="charts">' + list.map(c => chart(c, have[c.id])).join('') + '</div>' + axis;
   }
 
   const chips = data => '<div class="seg">' + (data.ranges || []).map(r =>
@@ -177,14 +192,20 @@
   UPS.afterRender = () => requestHistory();
   UPS.onMessage = msg => {
     if (msg.type !== 'history') return;
-    history[msg.range] = msg;
-    pending = { request: '', at: 0 };
+    const have = history[msg.range] = history[msg.range] || {};
+    (msg.idents || []).forEach(id => {
+      have[id] = {
+        received: Date.now() / 1000, stamp: msg.stamp, from: msg.from, time: msg.time || [],
+        values: (msg.values || {})[id] || [], unlogged: (msg.unlogged || []).indexOf(id) >= 0
+      };
+    });
     UPS.draw();
   };
   UPS.handlers.range = el => {
     range = el.dataset.range;
     save('range', range);
     UPS.draw();
+    requestHistory(true);
   };
   UPS.handlers.series = el => {
     const id = el.dataset.ch;
@@ -209,25 +230,25 @@
   }
   function hover(e) {
     const box = e.target.closest && e.target.closest('.chart');
-    const h = history[range];
-    if (!box || !h || !h.time || !h.time.length) { leave(); return; }
+    const shown = Array.from(app.querySelectorAll('.chart')).map(el => ({ id: el.dataset.ch }));
+    const h = newest(shown);
+    if (!box || !h || !h.time.length) { leave(); return; }
     const rect = box.getBoundingClientRect();
     const t = h.from + Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * (h.stamp - h.from);
-    let index = 0;
-    h.time.forEach((ts, i) => { if (Math.abs(ts - t) < Math.abs(h.time[index] - t)) index = i; });
-    const left = Math.max(0, Math.min(1, (h.time[index] - h.from) / Math.max(1, h.stamp - h.from))) * 100;
+    const nearest = d => d.time.reduce((best, ts, i) => Math.abs(ts - t) < Math.abs(d.time[best] - t) ? i : best, 0);
     app.querySelectorAll('.chart').forEach(el => {
       const c = find(UPS.data, el.dataset.ch);
       const cross = el.querySelector('.cross'), val = el.querySelector('.cval');
-      if (!c || !cross || !val) return;
-      const v = ((h.values || {})[c.id] || [])[index];
+      const d = (history[range] || {})[el.dataset.ch];
+      if (!c || !d || !d.time.length || !cross || !val) return;
+      const index = nearest(d), v = d.values[index];
       cross.hidden = false;
-      cross.style.left = left + '%';
+      cross.style.left = Math.max(0, Math.min(1, (d.time[index] - d.from) / Math.max(1, d.stamp - d.from))) * 100 + '%';
       val.textContent = (v === null || v === undefined) ? T('No data') : format(v, c);
       val.classList.add('hover');
     });
     const now = app.querySelector('.xaxis .now');
-    if (now) now.textContent = clock(h.time[index]);
+    if (now) now.textContent = clock(h.time[nearest(h)]);
   }
   app.addEventListener('pointermove', hover);
   app.addEventListener('pointerdown', hover);
