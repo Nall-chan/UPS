@@ -25,7 +25,7 @@ use UPS\Variable;
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.00
+ * @version       1.01
  */
 
 /**
@@ -57,6 +57,11 @@ class UPSApcupsd extends UPSBase
     protected function GetPrefix(): string
     {
         return 'APCUPSD';
+    }
+
+    protected function GetStatusTexts(): array
+    {
+        return StatFlag::StatusTexts;
     }
 
     protected function GetDefaultPort(): int

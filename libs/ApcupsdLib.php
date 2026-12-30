@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       1.00
+ * @version       1.01
  */
 
 namespace UPS\Apcupsd;
@@ -63,6 +63,24 @@ class StatFlag
         'COMMLOST'    => self::CommLost,
         'SLAVE'       => self::Slave,
         'SLAVEDOWN'   => self::SlaveDown
+    ];
+
+    /** Übliche Werte des Feldes STATUS und ihre englischen Texte für die Darstellung. Alle anderen Werte erscheinen unverändert. */
+    public const StatusTexts = [
+        'ONLINE'                     => ['On mains'],
+        'ONLINE LOWBATT'             => ['On mains', 'Battery low'],
+        'ONLINE REPLACEBATT'         => ['On mains', 'Replace battery'],
+        'ONLINE OVERLOAD'            => ['On mains', 'Overload'],
+        'TRIM ONLINE'                => ['On mains', 'Voltage is reduced'],
+        'BOOST ONLINE'               => ['On mains', 'Voltage is boosted'],
+        'CAL ONLINE'                 => ['On mains', 'Calibration'],
+        'ONBATT'                     => ['On battery'],
+        'ONBATT LOWBATT'             => ['On battery', 'Battery low'],
+        'ONBATT REPLACEBATT'         => ['On battery', 'Replace battery'],
+        'ONBATT LOWBATT REPLACEBATT' => ['On battery', 'Battery low', 'Replace battery'],
+        'ONBATT OVERLOAD'            => ['On battery', 'Overload'],
+        'ONBATT OVERLOAD LOWBATT'    => ['On battery', 'Overload', 'Battery low'],
+        'CAL ONBATT'                 => ['On battery', 'Calibration']
     ];
 }
 

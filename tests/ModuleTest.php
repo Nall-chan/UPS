@@ -388,6 +388,29 @@ class ModuleTest extends TestCase
     }
 
     /**
+     * Der Wert von STATUS bleibt wie von apcupsd geliefert, die Darstellung zeigt den übersetzten Text.
+     */
+    public function testStatusPresentation(): void
+    {
+        $this->serve($this->statusLines());
+        [$Iid] = $this->createInstance([]);
+        $this->assertSame('ONLINE', $this->value($Iid, 'STATUS'));
+        $Presentation = IPS_GetVariable(IPS_GetObjectIDByIdent('STATUS', $Iid))['VariablePresentation'];
+        PresentationSchema::Check($this, 'STATUS', VARIABLETYPE_STRING, $Presentation);
+        $Captions = array_column(json_decode($Presentation['OPTIONS'], true), 'Caption', 'Value');
+        $this->assertSame(array_merge(array_keys(UPS\Apcupsd\StatFlag::StatusTexts), ['COMMLOST']), array_keys($Captions));
+        $Locale = json_decode(file_get_contents(__DIR__ . '/../UPSApcupsd/locale.json'), true)['translations']['de'];
+        foreach (UPS\Apcupsd\StatFlag::StatusTexts as $Value => $Texts) {
+            $this->assertSame([], array_diff(explode(' ', $Value), array_keys(UPS\Apcupsd\StatFlag::StatusWords)), $Value);
+            foreach ($Texts as $Text) {
+                $this->assertArrayHasKey($Text, $Locale, $Value);
+            }
+        }
+        $this->assertArrayHasKey('No connection to the UPS', $Locale);
+        $this->assertSame(implode(', ', array_map([$this->intf($Iid), 'Translate'], ['On battery', 'Battery low'])), $Captions['ONBATT LOWBATT']);
+    }
+
+    /**
      * Jede Darstellung darf nur Parameter verwenden, die die SDK-Doku für Darstellung und Variablentyp nennt,
      * und jede Variable trägt einen übersetzten Namen.
      */

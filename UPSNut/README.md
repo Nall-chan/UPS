@@ -134,7 +134,7 @@ Liefert der NUT-Server eine Variable später nicht mehr, bleibt die Statusvariab
 
 | Ident          | Name               | Typ     | Beschreibung |
 | :------------- | :----------------- | :------ | :----------- |
-| STATUS         | Status             | string  | Zustand als Text von NUT (`ups.status`), z. B. `OL`, `OB` oder `OB LB`. `COMMLOST`, solange es keine aktuellen Daten der USV gibt; diesen Wert setzt das Modul, NUT selbst kennt ihn nicht |
+| STATUS         | Status             | string  | Zustand als Text von NUT (`ups.status`), z. B. `OL`, `OB` oder `OB LB`. Angezeigt wird der übersetzte Text, z. B. „Auf Batterie, Akku schwach“; seltene Kombinationen erscheinen unverändert. `COMMLOST`, solange es keine aktuellen Daten der USV gibt; diesen Wert setzt das Modul, NUT selbst kennt ihn nicht |
 | Online         | Am Netz            | boolean | Die USV wird aus dem Netz versorgt (`OL`) |
 | OnBattery      | Auf Batterie       | boolean | Die USV versorgt die Verbraucher aus dem Akku (`OB`) |
 | BatteryLow     | Akku schwach       | boolean | Der Akku ist fast leer (`LB`) |

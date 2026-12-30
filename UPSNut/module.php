@@ -28,7 +28,7 @@ use UPS\Variable;
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.00
+ * @version       1.01
  */
 
 /**
@@ -193,6 +193,11 @@ class UPSNut extends UPSBase
     protected function GetPrefix(): string
     {
         return 'NUT';
+    }
+
+    protected function GetStatusTexts(): array
+    {
+        return Status::Texts;
     }
 
     protected function GetDefaultPort(): int

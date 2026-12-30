@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       1.00
+ * @version       1.01
  */
 
 namespace UPS\NUT;
@@ -95,6 +95,42 @@ class Status
     public const Boost = 'BOOST';
     public const ForcedShutdown = 'FSD';
     public const Alarm = 'ALARM';
+
+    /**
+     * Übliche Werte und ihre englischen Texte für die Darstellung. Alle anderen Werte erscheinen unverändert.
+     * Die Reihenfolge der Wörter hängt vom Treiber ab (usbhid-ups: `OL TRIM`, apcsmart: `TRIM OL`).
+     */
+    public const Texts = [
+        'OL'               => ['On mains'],
+        'OL CHRG'          => ['On mains', 'Battery is charging'],
+        'OL DISCHRG'       => ['On mains', 'Battery is discharging'],
+        'OL LB'            => ['On mains', 'Battery low'],
+        'OL CHRG LB'       => ['On mains', 'Battery is charging', 'Battery low'],
+        'OL RB'            => ['On mains', 'Replace battery'],
+        'OL CHRG RB'       => ['On mains', 'Battery is charging', 'Replace battery'],
+        'OL OVER'          => ['On mains', 'Overload'],
+        'OL CHRG OVER'     => ['On mains', 'Battery is charging', 'Overload'],
+        'OL TRIM'          => ['On mains', 'Voltage is reduced'],
+        'OL CHRG TRIM'     => ['On mains', 'Battery is charging', 'Voltage is reduced'],
+        'TRIM OL'          => ['On mains', 'Voltage is reduced'],
+        'OL BOOST'         => ['On mains', 'Voltage is boosted'],
+        'OL CHRG BOOST'    => ['On mains', 'Battery is charging', 'Voltage is boosted'],
+        'BOOST OL'         => ['On mains', 'Voltage is boosted'],
+        'CAL OL'           => ['On mains', 'Calibration'],
+        'CAL OL DISCHRG'   => ['On mains', 'Battery is discharging', 'Calibration'],
+        'OB'               => ['On battery'],
+        'OB DISCHRG'       => ['On battery'],
+        'OB LB'            => ['On battery', 'Battery low'],
+        'OB DISCHRG LB'    => ['On battery', 'Battery low'],
+        'OB RB'            => ['On battery', 'Replace battery'],
+        'OB DISCHRG RB'    => ['On battery', 'Replace battery'],
+        'OB LB RB'         => ['On battery', 'Battery low', 'Replace battery'],
+        'OB DISCHRG LB RB' => ['On battery', 'Battery low', 'Replace battery'],
+        'OB OVER'          => ['On battery', 'Overload'],
+        'OB DISCHRG OVER'  => ['On battery', 'Overload'],
+        'CAL OB'           => ['On battery', 'Calibration'],
+        'CAL OB DISCHRG'   => ['On battery', 'Calibration']
+    ];
 
     /**
      * Zerlegt den Wert von `ups.status` in seine Wörter.

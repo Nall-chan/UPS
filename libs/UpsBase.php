@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       1.00
+ * @version       1.01
  */
 eval('declare(strict_types=1);namespace UPS {?>' . file_get_contents(__DIR__ . '/helper/DebugHelper.php') . '}');
 eval('declare(strict_types=1);namespace UPS {?>' . file_get_contents(__DIR__ . '/helper/BufferHelper.php') . '}');
@@ -144,7 +144,7 @@ abstract class UPSBase extends IPSModuleStrict
         }
 
         // Zustände sind feste Variablen
-        $this->RegisterVariableString(Variable::Status, $this->Translate('Status'), [], 1);
+        $this->RegisterVariableString(Variable::Status, $this->Translate('Status'), $this->StatusPresentation(), 1);
         $Position = 2;
         foreach (self::States as $Ident => $State) {
             $this->RegisterVariableBoolean($Ident, $this->Translate($State[0]), $this->StatePresentation($State[1], $State[2], $State[3], $State[4]), $Position++);
@@ -281,6 +281,13 @@ abstract class UPSBase extends IPSModuleStrict
      * Ordner des Moduls (mit form.json).
      */
     abstract protected function GetModuleDir(): string;
+
+    /**
+     * Übliche Werte der Statusvariable „Status“ mit ihren Texten für die Darstellung.
+     *
+     * @return array<string, string[]> Wert laut Dienst => englische Texte
+     */
+    abstract protected function GetStatusTexts(): array;
 
     /**
      * Fragt den Dienst ab, setzt den Status der Instanz und schreibt die Werte in die Statusvariablen.
@@ -678,6 +685,31 @@ abstract class UPSBase extends IPSModuleStrict
                 'IconValue'   => '',
                 'ColorActive' => $Colored,
                 'ColorValue'  => $Colored ? $Color : -1
+            ];
+        }
+        return [
+            'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+            'OPTIONS'      => json_encode($Options)
+        ];
+    }
+
+    /**
+     * Wertanzeige für den Zustand als Text: Der Wert bleibt, wie der Dienst ihn liefert, die Anzeige ist übersetzt.
+     * Werte ohne eigenen Eintrag erscheinen unverändert.
+     *
+     * @return array Parameter der Darstellung.
+     */
+    protected function StatusPresentation(): array
+    {
+        $Options = [];
+        foreach ($this->GetStatusTexts() + [Variable::CommLost => ['No connection to the UPS']] as $Value => $Texts) {
+            $Options[] = [
+                'Value'       => (string) $Value,
+                'Caption'     => implode(', ', array_map(fn (string $Text): string => $this->Translate($Text), $Texts)),
+                'IconActive'  => false,
+                'IconValue'   => '',
+                'ColorActive' => false,
+                'ColorValue'  => -1
             ];
         }
         return [

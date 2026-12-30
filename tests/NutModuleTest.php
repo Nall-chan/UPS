@@ -280,6 +280,27 @@ class NutModuleTest extends TestCase
         $this->assertSame(301.4, $this->value($Iid, 'Power'));
     }
 
+    public function testStatusPresentation(): void
+    {
+        $this->serve();
+        [$Iid] = $this->createInstance([]);
+        $this->assertSame('OL', $this->value($Iid, 'STATUS'));
+        $Presentation = IPS_GetVariable(IPS_GetObjectIDByIdent('STATUS', $Iid))['VariablePresentation'];
+        PresentationSchema::Check($this, 'STATUS', VARIABLETYPE_STRING, $Presentation);
+        $Captions = array_column(json_decode($Presentation['OPTIONS'], true), 'Caption', 'Value');
+        $this->assertSame(array_merge(array_keys(UPS\NUT\Status::Texts), ['COMMLOST']), array_keys($Captions));
+        $Locale = json_decode(file_get_contents(__DIR__ . '/../UPSNut/locale.json'), true)['translations']['de'];
+        $Words = (new ReflectionClass(UPS\NUT\Status::class))->getConstants();
+        foreach (UPS\NUT\Status::Texts as $Value => $Texts) {
+            $this->assertSame([], array_diff(explode(' ', $Value), array_filter($Words, 'is_string')), $Value);
+            foreach ($Texts as $Text) {
+                $this->assertArrayHasKey($Text, $Locale, $Value);
+            }
+        }
+        $this->assertArrayHasKey('No connection to the UPS', $Locale);
+        $this->assertSame($Captions['OB LB'], $Captions['OB DISCHRG LB']);
+    }
+
     public function testGroupsAndPresentations(): void
     {
         $this->serve([], ['ups.temperature' => '31.5', 'ups.realpower.nominal' => '700']);
