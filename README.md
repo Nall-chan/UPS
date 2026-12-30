@@ -47,7 +47,9 @@ Library für Symcon, die unterbrechungsfreie Stromversorgungen (USV) über [apcu
 
 ## 3. Software-Installation
 
-Über den Module Store in Symcon das Modul `USV Client` hinzufügen.  
+Im Module Store von Symcon nach `USV Client` suchen (vollständiger Name) und das Modul hinzufügen.  
+
+![Module Store](imgs/install.png)
 
 ## 4. Enthaltene Module
 
