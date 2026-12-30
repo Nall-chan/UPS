@@ -70,6 +70,9 @@ abstract class UPSBase extends IPSModuleStrict
     /** Farbe für Warnzustände in der Wertanzeige. */
     protected const ColorWarning = 0xFF8000;
 
+    /** Farbe für den Normalzustand in der Wertanzeige (Standardgrün der Wertanzeige von Symcon). */
+    protected const ColorOk = 0x19D400;
+
     /** Modul-ID der Archivsteuerung (Verlaufsdaten der Kachel). */
     private const ArchiveControlGuid = '{43192F0B-135B-4CE7-A0A7-1475603F3060}';
 
@@ -102,6 +105,18 @@ abstract class UPSBase extends IPSModuleStrict
         Variable::ReplaceBattery => ['Replace battery', 'Yes', 'No', true, self::ColorAlarm],
         Variable::Overload       => ['Overload', 'Yes', 'No', true, self::ColorAlarm]
     ];
+
+    /** Farben der Statusvariable „Status“ nach Dringlichkeit: Text => Farbe. Der erste zutreffende Text bestimmt die Farbe. */
+    private const StatusColors = [
+        'No connection to the UPS' => self::ColorAlarm,
+        'Battery low'              => self::ColorAlarm,
+        'Replace battery'          => self::ColorAlarm,
+        'Overload'                 => self::ColorAlarm,
+        'On battery'               => self::ColorWarning
+    ];
+
+    /** Grün ist die Statusvariable „Status“ nur, wenn sie ausschließlich diese Texte zeigt. */
+    private const StatusOk = ['On mains', 'Battery is charging'];
 
     /**
      * Interne Funktion des SDK.
@@ -694,7 +709,7 @@ abstract class UPSBase extends IPSModuleStrict
     }
 
     /**
-     * Wertanzeige für den Zustand als Text: Der Wert bleibt, wie der Dienst ihn liefert, die Anzeige ist übersetzt.
+     * Wertanzeige für den Zustand als Text: Der Wert bleibt, wie der Dienst ihn liefert, die Anzeige ist übersetzt und farbig.
      * Werte ohne eigenen Eintrag erscheinen unverändert.
      *
      * @return array Parameter der Darstellung.
@@ -703,13 +718,17 @@ abstract class UPSBase extends IPSModuleStrict
     {
         $Options = [];
         foreach ($this->GetStatusTexts() + [Variable::CommLost => ['No connection to the UPS']] as $Value => $Texts) {
+            $Colors = array_intersect_key(self::StatusColors, array_flip($Texts));
+            if (array_diff($Texts, self::StatusOk) === []) {
+                $Colors = [self::ColorOk];
+            }
             $Options[] = [
                 'Value'       => (string) $Value,
                 'Caption'     => implode(', ', array_map(fn (string $Text): string => $this->Translate($Text), $Texts)),
                 'IconActive'  => false,
                 'IconValue'   => '',
-                'ColorActive' => false,
-                'ColorValue'  => -1
+                'ColorActive' => $Colors !== [],
+                'ColorValue'  => ($Colors === []) ? -1 : reset($Colors)
             ];
         }
         return [

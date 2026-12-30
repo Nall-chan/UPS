@@ -39,7 +39,6 @@ use UPS\Variable;
  * @property array $UpsCommands   Kommandos, die die USV laut NUT-Server versteht.
  * @property bool  $CommandsRead  true sobald die Kommandos einmal gelesen wurden.
  * @property string $CommandsUps  Kennung der USV, zu der die Kommandos gehören (siehe GetUpsKey).
- * @property array $Switchable    Ident der Schalter (Piepser, Ausgänge) => true wenn die Variable eine Aktion hat.
  */
 class UPSNut extends UPSBase
 {
@@ -76,7 +75,6 @@ class UPSNut extends UPSBase
         $this->UpsCommands = [];
         $this->CommandsRead = false;
         $this->CommandsUps = '';
-        $this->Switchable = [];
     }
 
     /**
@@ -88,7 +86,6 @@ class UPSNut extends UPSBase
         $this->UpsCommands = [];
         $this->CommandsRead = false;
         $this->CommandsUps = '';
-        $this->Switchable = [];
         parent::ApplyChanges();
     }
 
@@ -586,7 +583,7 @@ class UPSNut extends UPSBase
     }
 
     /**
-     * Legt einen Schalter an bzw. stellt Darstellung und Aktion um, wenn sich die Bedienbarkeit ändert.
+     * Legt einen Schalter an bzw. setzt Darstellung und Aktion passend zur Bedienbarkeit (bei jeder Abfrage).
      * Ohne Aktion ist er eine Wertanzeige, weil die Darstellung Schalter eine Aktion voraussetzt.
      *
      * @param string $Ident     Ident der Variable.
@@ -597,10 +594,6 @@ class UPSNut extends UPSBase
      */
     private function MaintainSwitch(string $Ident, string $Name, int $Position, bool $Action, bool $Translate = true): void
     {
-        $Switchable = $this->Switchable;
-        if (($this->FindIDForIdent($Ident) > 0) && (($Switchable[$Ident] ?? null) === $Action)) {
-            return;
-        }
         $Presentation = $Action
             ? ['PRESENTATION' => VARIABLE_PRESENTATION_SWITCH, 'USAGE_TYPE' => 0]
             : $this->StatePresentation('On', 'Off', null, -1);
@@ -610,8 +603,6 @@ class UPSNut extends UPSBase
         } else {
             $this->DisableAction($Ident);
         }
-        $Switchable[$Ident] = $Action;
-        $this->Switchable = $Switchable;
     }
 
     /**

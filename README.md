@@ -72,7 +72,7 @@ Im Module Store von Symcon nach `USV Client` suchen (vollständiger Name) und da
 **Version 1.01:**  
 
 - **Geändertes Verhalten:**  
-  - USV apcupsd, USV NUT: Die Statusvariable „Status“ zeigt in beiden Modulen denselben verständlichen Text, z. B. „Am Netz“ statt `ONLINE` bzw. `OL`. Der Wert der Variable bleibt unverändert.  
+  - USV apcupsd, USV NUT: Die Statusvariable „Status“ zeigt in beiden Modulen denselben verständlichen Text, z. B. „Am Netz“ statt `ONLINE` bzw. `OL`, im Normalzustand grün, auf Batterie orange, bei Störungen rot. Der Wert der Variable bleibt unverändert.  
 
 **Version 1.00:**  
 

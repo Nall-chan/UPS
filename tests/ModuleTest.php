@@ -408,6 +408,11 @@ class ModuleTest extends TestCase
         }
         $this->assertArrayHasKey('No connection to the UPS', $Locale);
         $this->assertSame(implode(', ', array_map([$this->intf($Iid), 'Translate'], ['On battery', 'Battery low'])), $Captions['ONBATT LOWBATT']);
+        $Options = array_column(json_decode($Presentation['OPTIONS'], true), null, 'Value');
+        foreach (['ONLINE' => 0x19D400, 'CAL ONLINE' => -1, 'TRIM ONLINE' => -1, 'ONLINE REPLACEBATT' => 0xFF0000, 'ONBATT' => 0xFF8000, 'ONBATT LOWBATT' => 0xFF0000, 'COMMLOST' => 0xFF0000] as $Value => $Color) {
+            $this->assertSame($Color, $Options[$Value]['ColorValue'], $Value);
+            $this->assertSame($Color !== -1, $Options[$Value]['ColorActive'], $Value);
+        }
     }
 
     /**

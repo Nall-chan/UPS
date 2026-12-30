@@ -116,7 +116,7 @@ Liefert apcupsd ein Feld später nicht mehr oder ohne Wert (`N/A`), bleibt die V
 
 | Ident          | Name               | Typ     | Beschreibung |
 | :------------- | :----------------- | :------ | :----------- |
-| STATUS         | Status             | string  | Zustand als Text von apcupsd, z. B. `ONLINE`, `ONBATT` oder `ONBATT LOWBATT`. Angezeigt wird der übersetzte Text, z. B. „Auf Batterie, Akku schwach“; seltene Kombinationen erscheinen unverändert. `COMMLOST`, solange es keine aktuellen Daten der USV gibt; das Modul setzt den Wert auch selbst, wenn apcupsd veraltete Daten liefert oder nicht bzw. unvollständig antwortet |
+| STATUS         | Status             | string  | Zustand als Text von apcupsd, z. B. `ONLINE`, `ONBATT` oder `ONBATT LOWBATT`. Angezeigt wird der übersetzte Text, z. B. „Auf Batterie, Akku schwach“, „Am Netz“ grün, „Auf Batterie“ orange, bei Störungen (Akku schwach, Akku tauschen, Überlast, keine Verbindung zur USV) rot, alles Übrige ohne Farbe. Seltene Kombinationen erscheinen unverändert und ohne Farbe. `COMMLOST`, solange es keine aktuellen Daten der USV gibt; das Modul setzt den Wert auch selbst, wenn apcupsd veraltete Daten liefert oder nicht bzw. unvollständig antwortet |
 | Online         | Am Netz            | boolean | Die USV wird aus dem Netz versorgt |
 | OnBattery      | Auf Batterie       | boolean | Die USV versorgt die Verbraucher aus dem Akku |
 | BatteryLow     | Akku schwach       | boolean | Der Akku ist fast leer |

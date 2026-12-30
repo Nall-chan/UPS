@@ -299,6 +299,11 @@ class NutModuleTest extends TestCase
         }
         $this->assertArrayHasKey('No connection to the UPS', $Locale);
         $this->assertSame($Captions['OB LB'], $Captions['OB DISCHRG LB']);
+        $Options = array_column(json_decode($Presentation['OPTIONS'], true), null, 'Value');
+        foreach (['OL' => 0x19D400, 'OL CHRG' => 0x19D400, 'OL DISCHRG' => -1, 'CAL OL' => -1, 'OL CHRG TRIM' => -1, 'OL OVER' => 0xFF0000, 'OB DISCHRG' => 0xFF8000, 'OB DISCHRG LB' => 0xFF0000, 'COMMLOST' => 0xFF0000] as $Value => $Color) {
+            $this->assertSame($Color, $Options[$Value]['ColorValue'], $Value);
+            $this->assertSame($Color !== -1, $Options[$Value]['ColorActive'], $Value);
+        }
     }
 
     public function testGroupsAndPresentations(): void
