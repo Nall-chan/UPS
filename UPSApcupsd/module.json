@@ -1,0 +1,12 @@
+{
+    "id": "{85A59147-A3C6-4086-AFD2-01F3B47A1DED}",
+    "name": "UPS apcupsd",
+    "type": 3,
+    "vendor": "apcupsd",
+    "aliases": [],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "APCUPSD",
+    "url": "https://github.com/Nall-chan/UPS"
+}

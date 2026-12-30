@@ -1,0 +1,35 @@
+{
+    "id": "{CCB4B64D-DE8F-4AEE-AAA9-5397FF1B6CAA}",
+    "caption": "Switch outlet",
+    "form": [
+        "return [",
+        "    ['type' => 'NumberSpinner', 'name' => 'OUTLET', 'caption' => 'Outlet', 'minimum' => 1, 'value' => $_IPS['OUTLET'] ?? 1],",
+        "    ['type' => 'CheckBox', 'name' => 'STATE', 'caption' => 'Outlet on', 'value' => $_IPS['STATE'] ?? false]",
+        "];"
+    ],
+    "action": "NUT_SwitchOutlet($_IPS['TARGET'], $_IPS['OUTLET'], $_IPS['STATE']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{684704A0-D722-4EE2-AEED-2527BC31ACC4}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Switch outlet": "Ausgang schalten",
+            "Outlet": "Ausgang",
+            "Outlet on": "Ausgang ein",
+            "Switch outlet {OUTLET} of {TARGET, object}": "Ausgang {OUTLET} von {TARGET, object} schalten",
+            "Switches a single outlet of the UPS. Devices on this outlet lose power when it is switched off.": "Schaltet einen einzelnen Ausgang der USV. Geräte an diesem Ausgang verlieren beim Ausschalten den Strom."
+        }
+    },
+    "format": "Switch outlet {OUTLET} of {TARGET, object}",
+    "description": "Switches a single outlet of the UPS. Devices on this outlet lose power when it is switched off."
+}

@@ -1,0 +1,28 @@
+{
+    "id": "{8960495C-A0AB-4646-8F03-2D16ED94557C}",
+    "caption": "Query UPS",
+    "form": [],
+    "action": "APCUPSD_RequestState($_IPS['TARGET']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{85A59147-A3C6-4086-AFD2-01F3B47A1DED}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Query UPS": "USV abfragen",
+            "Query {TARGET, object}": "{TARGET, object} abfragen",
+            "Queries apcupsd immediately and updates the status variables.": "Fragt apcupsd sofort ab und aktualisiert die Statusvariablen."
+        }
+    },
+    "format": "Query {TARGET, object}",
+    "description": "Queries apcupsd immediately and updates the status variables."
+}

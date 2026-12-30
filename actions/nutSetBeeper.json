@@ -1,0 +1,33 @@
+{
+    "id": "{1CC6864F-B437-467D-AA61-9A054B4D5A39}",
+    "caption": "Switch beeper",
+    "form": [
+        "return [",
+        "    ['type' => 'CheckBox', 'name' => 'STATE', 'caption' => 'Beeper on', 'value' => $_IPS['STATE'] ?? false]",
+        "];"
+    ],
+    "action": "NUT_SetBeeper($_IPS['TARGET'], $_IPS['STATE']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{684704A0-D722-4EE2-AEED-2527BC31ACC4}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Switch beeper": "Piepser schalten",
+            "Beeper on": "Piepser ein",
+            "Switch beeper of {TARGET, object}": "Piepser von {TARGET, object} schalten",
+            "Switches the beeper of the UPS on or off permanently.": "Schaltet den Piepser der USV dauerhaft ein oder aus."
+        }
+    },
+    "format": "Switch beeper of {TARGET, object}",
+    "description": "Switches the beeper of the UPS on or off permanently."
+}

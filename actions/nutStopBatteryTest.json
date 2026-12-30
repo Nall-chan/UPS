@@ -1,0 +1,28 @@
+{
+    "id": "{4F2FE0B8-1123-4DC8-973C-F45B7C7002A5}",
+    "caption": "Stop self test",
+    "form": [],
+    "action": "NUT_StopBatteryTest($_IPS['TARGET']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{684704A0-D722-4EE2-AEED-2527BC31ACC4}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Stop self test": "Selbsttest abbrechen",
+            "Stop self test of {TARGET, object}": "Selbsttest von {TARGET, object} abbrechen",
+            "Stops the running self test of the UPS.": "Bricht den laufenden Selbsttest der USV ab."
+        }
+    },
+    "format": "Stop self test of {TARGET, object}",
+    "description": "Stops the running self test of the UPS."
+}

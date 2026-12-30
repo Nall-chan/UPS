@@ -1,0 +1,33 @@
+{
+    "id": "{6FBBF18C-DDBF-4FC6-B258-31D9065D08ED}",
+    "caption": "Start self test",
+    "form": [
+        "return [",
+        "    ['type' => 'CheckBox', 'name' => 'DEEP', 'caption' => 'Deep test (discharges the battery)', 'value' => $_IPS['DEEP'] ?? false]",
+        "];"
+    ],
+    "action": "NUT_StartBatteryTest($_IPS['TARGET'], $_IPS['DEEP']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{684704A0-D722-4EE2-AEED-2527BC31ACC4}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Start self test": "Selbsttest starten",
+            "Deep test (discharges the battery)": "Ausführlicher Test (entlädt den Akku)",
+            "Start self test of {TARGET, object}": "Selbsttest von {TARGET, object} starten",
+            "Starts the self test of the UPS. The deep test discharges the battery.": "Startet den Selbsttest der USV. Der ausführliche Test entlädt den Akku."
+        }
+    },
+    "format": "Start self test of {TARGET, object}",
+    "description": "Starts the self test of the UPS. The deep test discharges the battery."
+}

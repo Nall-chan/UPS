@@ -1,0 +1,28 @@
+{
+    "id": "{5E59B4B0-0A87-4D07-8EE1-D29A8FD9E7CE}",
+    "caption": "Mute beeper",
+    "form": [],
+    "action": "NUT_MuteBeeper($_IPS['TARGET']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{684704A0-D722-4EE2-AEED-2527BC31ACC4}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Mute beeper": "Piepser stummschalten",
+            "Mute beeper of {TARGET, object}": "Piepser von {TARGET, object} stummschalten",
+            "Mutes the beeper of the UPS for the current alarm.": "Schaltet den Piepser der USV für den aktuellen Alarm stumm."
+        }
+    },
+    "format": "Mute beeper of {TARGET, object}",
+    "description": "Mutes the beeper of the UPS for the current alarm."
+}

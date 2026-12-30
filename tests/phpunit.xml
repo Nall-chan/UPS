@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd" cacheDirectory=".phpunit.cache">
+  <php>
+    <const name="PHPUNIT_TESTSUITE" value="true"/>
+  </php>
+  <testsuites>
+    <testsuite name="UPS">
+      <directory>.</directory>
+      <exclude>stubs</exclude>
+    </testsuite>
+  </testsuites>
+  <source>
+    <include>
+      <directory suffix=".php">../UPSApcupsd</directory>
+      <directory suffix=".php">../UPSNut</directory>
+      <directory suffix=".php">../libs</directory>
+    </include>
+  </source>
+</phpunit>

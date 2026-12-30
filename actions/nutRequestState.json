@@ -1,0 +1,28 @@
+{
+    "id": "{DCD46BB3-0135-4BBE-882D-5B24608680F7}",
+    "caption": "Query UPS",
+    "form": [],
+    "action": "NUT_RequestState($_IPS['TARGET']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{684704A0-D722-4EE2-AEED-2527BC31ACC4}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Query UPS": "USV abfragen",
+            "Query {TARGET, object}": "{TARGET, object} abfragen",
+            "Queries the NUT server immediately and updates the status variables.": "Fragt den NUT-Server sofort ab und aktualisiert die Statusvariablen."
+        }
+    },
+    "format": "Query {TARGET, object}",
+    "description": "Queries the NUT server immediately and updates the status variables."
+}

@@ -1,0 +1,37 @@
+{
+    "id": "{B1AC170D-C91A-461F-AE51-0A84AD100A03}",
+    "caption": "Send command to UPS",
+    "form": [
+        "return [",
+        "    ['type' => 'ValidationTextBox', 'name' => 'COMMAND', 'caption' => 'Command', 'value' => $_IPS['COMMAND'] ?? ''],",
+        "    ['type' => 'ValidationTextBox', 'name' => 'PARAMETER', 'caption' => 'Parameter (optional)', 'value' => $_IPS['PARAMETER'] ?? ''],",
+        "    ['type' => 'Label', 'caption' => 'Name of the command as in NUT, e.g. test.battery.start.quick. Critical commands (load.off, shutdown.*) must be enabled in the configuration of the instance.']",
+        "];"
+    ],
+    "action": "NUT_SendCommand($_IPS['TARGET'], $_IPS['COMMAND'], $_IPS['PARAMETER']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{684704A0-D722-4EE2-AEED-2527BC31ACC4}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Send command to UPS": "Kommando an USV senden",
+            "Command": "Kommando",
+            "Parameter (optional)": "Parameter (optional)",
+            "Name of the command as in NUT, e.g. test.battery.start.quick. Critical commands (load.off, shutdown.*) must be enabled in the configuration of the instance.": "Name des Kommandos laut NUT, z. B. test.battery.start.quick. Kritische Kommandos (load.off, shutdown.*) müssen in der Konfiguration der Instanz freigegeben sein.",
+            "Send command {COMMAND} to {TARGET, object}": "Kommando {COMMAND} an {TARGET, object} senden",
+            "Sends an instant command of NUT to the UPS.": "Sendet ein Kommando von NUT an die USV."
+        }
+    },
+    "format": "Send command {COMMAND} to {TARGET, object}",
+    "description": "Sends an instant command of NUT to the UPS."
+}

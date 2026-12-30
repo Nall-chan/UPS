@@ -1,0 +1,12 @@
+{
+    "id": "{684704A0-D722-4EE2-AEED-2527BC31ACC4}",
+    "name": "UPS NUT",
+    "type": 3,
+    "vendor": "NUT",
+    "aliases": [],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "NUT",
+    "url": "https://github.com/Nall-chan/UPS"
+}
