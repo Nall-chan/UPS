@@ -9,6 +9,7 @@ use UPS\Apcupsd\Fields;
 use UPS\Apcupsd\Group;
 use UPS\Apcupsd\NisClient;
 use UPS\Apcupsd\Property;
+use UPS\Apcupsd\SelfTest;
 use UPS\Apcupsd\StatFlag;
 use UPS\Apcupsd\StatusData;
 use UPS\Kind;
@@ -25,7 +26,7 @@ use UPS\Variable;
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.01
+ * @version       1.02
  */
 
 /**
@@ -323,7 +324,7 @@ class UPSApcupsd extends UPSBase
         if ($Position >= Variable::PowerPosition) {
             $Position++; // Platz für die berechnete Leistung hinter der Auslastung
         }
-        $this->MaintainKindVariable($Field, $Name, $Kind, $Position, $Keep);
+        $this->MaintainKindVariable($Field, $Name, $Kind, $Position, $Keep, ($Field === 'SELFTEST') ? SelfTest::Texts : []);
     }
 }
 

@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 include_once __DIR__ . '/stubs/autoload.php';
 require_once __DIR__ . '/../libs/ApcupsdLib.php';
 require_once __DIR__ . '/../libs/NutLib.php';
+require_once __DIR__ . '/../libs/SnmpLib.php';
 require_once __DIR__ . '/../libs/History.php';
 
 /**
@@ -24,7 +25,8 @@ class SourceTest extends TestCase
     {
         return [
             'UPSApcupsd' => ['UPSApcupsd', 'APCUPSD', UPS\Apcupsd\Property::class, array_column(UPS\Apcupsd\Fields::All, 2)],
-            'UPSNut'     => ['UPSNut', 'NUT', UPS\NUT\Property::class, array_column(UPS\NUT\Fields::All, 3)]
+            'UPSNut'     => ['UPSNut', 'NUT', UPS\NUT\Property::class, array_column(UPS\NUT\Fields::All, 3)],
+            'UPSSnmp'    => ['UPSSnmp', 'UPSSNMP', UPS\SNMP\Property::class, array_column(array_filter(UPS\NUT\Fields::All, fn (array $Field): bool => $Field[1] != UPS\NUT\Group::Driver), 3)]
         ];
     }
 
@@ -57,7 +59,7 @@ class SourceTest extends TestCase
         $this->assertGreaterThan($ApplyChanges, $Guard);
         $this->assertLessThan($Form, $Guard);
         // Die einzige Abfrage in ApplyChanges steht hinter dem Schutz
-        $this->assertGreaterThan($Guard, strpos($Source, '$this->RequestState()', $ApplyChanges));
+        $this->assertGreaterThan($Guard, strpos($Source, '$this->StartQuery()', $ApplyChanges));
         // Die Archivsteuerung (fremde Instanz) wird erst nach dem Kernelstart gelesen
         $this->assertMatchesRegularExpression('/function GetArchiveID\(\): int\s*\{\s*if \(IPS_GetKernelRunlevel\(\) != KR_READY\)/', $Source);
         // Das Formular des NUT-Moduls fragt den Server erst nach dem Kernelstart

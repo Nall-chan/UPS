@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       1.01
+ * @version       1.02
  */
 
 namespace UPS\NUT;
@@ -654,6 +654,15 @@ class Fields
 
     /** Messwerte, die das Formular zum Einschalten der Archivierung vorwählt. */
     public const ArchivePreset = ['InputVoltage', 'Load', Variable::Power, 'BatteryCharge', 'Runtime'];
+
+    /** Zustand der USV => Wort aus `ups.status`. */
+    public const StateWords = [
+        Variable::Online         => Status::Online,
+        Variable::OnBattery      => Status::OnBattery,
+        Variable::BatteryLow     => Status::BatteryLow,
+        Variable::ReplaceBattery => Status::ReplaceBattery,
+        Variable::Overload       => Status::Overload
+    ];
 
     /** Rolle in der Kachel => Ident. */
     public const Roles = [

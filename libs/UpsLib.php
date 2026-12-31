@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       1.01
+ * @version       1.02
  */
 
 namespace UPS;
@@ -42,9 +42,11 @@ class ModuleState
 {
     public const Active = 102; // IS_ACTIVE
     public const Inactive = 104; // IS_INACTIVE
+    public const Standby = 106; // IS_STANDBY
     public const NotReachable = 201; // IS_EBASE + 1
     public const IncompleteAnswer = 202; // IS_EBASE + 2
     public const UnknownUps = 203; // IS_EBASE + 3
+    public const NoCommunity = 204; // IS_EBASE + 4
 }
 
 /**

@@ -1,0 +1,28 @@
+{
+    "id": "{1665F063-5D36-413A-AB09-6CC69D595AB5}",
+    "caption": "Start self test",
+    "form": [],
+    "action": "UPSSNMP_StartBatteryTest($_IPS['TARGET']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{9281A600-8E0F-47EA-A5CF-18AE46B33B07}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Start self test": "Selbsttest starten",
+            "Start self test of {TARGET, object}": "Selbsttest von {TARGET, object} starten",
+            "Starts the short self test of the UPS.": "Startet den kurzen Selbsttest der USV."
+        }
+    },
+    "format": "Start self test of {TARGET, object}",
+    "description": "Starts the short self test of the UPS."
+}

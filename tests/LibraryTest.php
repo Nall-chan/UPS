@@ -20,4 +20,9 @@ class LibraryTest extends TestCaseSymconValidation
     {
         $this->validateModule(__DIR__ . '/../UPSNut');
     }
+
+    public function testValidateUPSSnmp(): void
+    {
+        $this->validateModule(__DIR__ . '/../UPSSnmp');
+    }
 }

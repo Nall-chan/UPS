@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       1.01
+ * @version       1.02
  */
 
 namespace UPS\Apcupsd;
@@ -81,6 +81,23 @@ class StatFlag
         'ONBATT OVERLOAD'            => ['On battery', 'Overload'],
         'ONBATT OVERLOAD LOWBATT'    => ['On battery', 'Overload', 'Battery low'],
         'CAL ONBATT'                 => ['On battery', 'Calibration']
+    ];
+}
+
+/**
+ * Ergebnis des letzten Selbsttests (SELFTEST), Bedeutung laut src/lib/apcstatus.c.
+ */
+class SelfTest
+{
+    /** Wert laut apcupsd => englischer Text */
+    public const Texts = [
+        'OK' => 'Passed',
+        'WN' => 'Passed with warning',
+        'NG' => 'Failed',
+        'BT' => 'Failed, battery capacity too low',
+        'IP' => 'In progress',
+        'NO' => 'No test performed',
+        '??' => 'Unknown'
     ];
 }
 

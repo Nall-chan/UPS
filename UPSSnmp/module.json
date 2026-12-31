@@ -1,0 +1,12 @@
+{
+    "id": "{9281A600-8E0F-47EA-A5CF-18AE46B33B07}",
+    "name": "UPS SNMP",
+    "type": 3,
+    "vendor": "SNMP",
+    "aliases": [],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "UPSSNMP",
+    "url": "https://github.com/Nall-chan/UPS"
+}

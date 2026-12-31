@@ -143,7 +143,7 @@ Liefert apcupsd ein Feld später nicht mehr oder ohne Wert (`N/A`), bleibt die V
 | XONBATT   | Letzter Wechsel auf Batterie | integer | Zeitpunkt. apcupsd liefert das Feld erst nach dem ersten Ausfall. |
 | XOFFBATT  | Letzte Rückkehr ans Netz     | integer | Zeitpunkt |
 | LASTXFER  | Grund des letzten Wechsels   | string  | Text der USV in englischer Sprache |
-| SELFTEST  | Ergebnis Selbsttest          | string  | Text von apcupsd, z. B. `OK` |
+| SELFTEST  | Ergebnis Selbsttest          | string  | Wert von apcupsd, angezeigt als Text: `OK` „Bestanden“, `WN` „Mit Warnung bestanden“ (orange), `NG` „Fehlgeschlagen“ (rot), `BT` „Fehlgeschlagen, Akkukapazität zu gering“ (rot), `IP` „Läuft“, `NO` „Kein Test durchgeführt“, `??` „Unbekannt“ |
 | MAXLINEV  | Höchste Eingangsspannung     | float   | seit dem Start von apcupsd in Volt |
 | MINLINEV  | Niedrigste Eingangsspannung  | float   | seit dem Start von apcupsd in Volt |
 | DATE      | Zeitpunkt der Daten          | integer | Zeitpunkt, zu dem apcupsd die USV zuletzt gelesen hat |
@@ -227,7 +227,7 @@ Das Modul schaltet die Archivierung nicht von selbst ein. Am einfachsten geht da
 
 Mit „↻ Stand“ fragt die Kachel apcupsd sofort ab.
 
-Die Statusvariablen selbst sind reine Anzeigen und lassen sich nicht bedienen. Die Zustände „Auf Batterie“, „Akku schwach“, „Akku tauschen“ und „Überlast“ sowie eine gestörte Verbindung zur USV erscheinen farbig.
+Die Statusvariablen selbst sind reine Anzeigen und lassen sich nicht bedienen. Die Zustände „Auf Batterie“, „Akku schwach“, „Akku tauschen“ und „Überlast“ sowie eine gestörte Verbindung zur USV erscheinen farbig, ebenso ein Selbsttest mit Warnung oder Fehlschlag.
 
 ![Darstellung Liste](imgs/tile_list.png)
 

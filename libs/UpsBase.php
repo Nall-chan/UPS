@@ -8,10 +8,11 @@ declare(strict_types=1);
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       1.01
+ * @version       1.02
  */
 eval('declare(strict_types=1);namespace UPS {?>' . file_get_contents(__DIR__ . '/helper/DebugHelper.php') . '}');
 eval('declare(strict_types=1);namespace UPS {?>' . file_get_contents(__DIR__ . '/helper/BufferHelper.php') . '}');
+eval('declare(strict_types=1);namespace UPS {?>' . file_get_contents(__DIR__ . '/helper/ReplicationHelper.php') . '}');
 eval('declare(strict_types=1);namespace UPS {?>' . file_get_contents(__DIR__ . '/helper/VariableHelper.php') . '}');
 require_once __DIR__ . '/UpsLib.php';
 require_once __DIR__ . '/History.php';
@@ -27,7 +28,7 @@ use UPS\Variable;
 /**
  * Gemeinsame Basis der Module dieser Library: Zustände der USV als Statusvariablen, zyklische Abfrage,
  * Kachel mit Verlaufsdaten und das Einschalten der Archivierung über das Formular.
- * Das Protokoll (apcupsd, NUT) setzt das jeweilige Modul in `QueryState()` um.
+ * Das Protokoll (apcupsd, NUT, SNMP) setzt das jeweilige Modul in `QueryState()` um.
  *
  * @property bool  $UpsLost    true solange der Dienst keine Verbindung zur USV hat oder veraltete Daten liefert.
  * @property array $Samples    Messwerte der letzten zwei Stunden für die Graphen der Kachel (siehe History::Add).
@@ -41,6 +42,7 @@ abstract class UPSBase extends IPSModuleStrict
 {
     use \UPS\DebugHelper;
     use \UPS\BufferHelper;
+    use \UPS\ReplicationStandby;
     use \UPS\VariableHelper;
     use \UPS\Tile;
 
@@ -92,7 +94,7 @@ abstract class UPSBase extends IPSModuleStrict
     /** Texte des Kachel-Skripts (libs/tile/ups.js). */
     private const TileTexts = [
         '2 hours', '2 days', '30 days', '365 days', 'Loading', 'No data', 'Not archived', 'No measurement selected',
-        'Last event', 'Updated', 'Chart', 'Measurements', 'Inactive'
+        'Last event', 'Updated', 'Chart', 'Measurements', 'Inactive', 'Standby'
     ];
 
     /**
@@ -113,6 +115,13 @@ abstract class UPSBase extends IPSModuleStrict
         'Replace battery'          => self::ColorAlarm,
         'Overload'                 => self::ColorAlarm,
         'On battery'               => self::ColorWarning
+    ];
+
+    /** Farben fester Texte (TextPresentation), alle übrigen Texte haben keine Farbe */
+    private const TextColors = [
+        'Failed'                           => self::ColorAlarm,
+        'Failed, battery capacity too low' => self::ColorAlarm,
+        'Passed with warning'              => self::ColorWarning
     ];
 
     /** Grün ist die Statusvariable „Status“ nur, wenn sie ausschließlich diese Texte zeigt. */
@@ -188,7 +197,7 @@ abstract class UPSBase extends IPSModuleStrict
         if (IPS_GetKernelRunlevel() != KR_READY) {
             return;
         }
-        $this->RequestState();
+        $this->StartQuery();
     }
 
     /**
@@ -260,7 +269,7 @@ abstract class UPSBase extends IPSModuleStrict
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
         if (($Message == IPS_KERNELSTARTED) && (trim($this->ReadPropertyString(Property::Host)) != '')) {
-            $this->RequestState();
+            $this->StartQuery();
         }
     }
 
@@ -272,6 +281,9 @@ abstract class UPSBase extends IPSModuleStrict
      */
     public function RequestState(): bool
     {
+        if (!$this->CheckStandby()) {
+            return false;
+        }
         $Result = $this->QueryState();
         if (isset($this->GetErrorStates()[$this->GetStatus()])) {
             // Den Grund melden Instanzstatus und Fehlermeldung, hier folgt kein eigener Eintrag im Log.
@@ -417,6 +429,20 @@ abstract class UPSBase extends IPSModuleStrict
     }
 
     /**
+     * Prüft vor jeder Anfrage an den Dienst, ob dieses System senden darf, und meldet dem Aufrufer, wenn nicht.
+     *
+     * @return bool false auf dem Slave einer Replikation im StandBy.
+     */
+    protected function CheckStandby(): bool
+    {
+        if ($this->IsReplicationStandby()) {
+            echo $this->Translate('This system is in standby, no request is sent.') . PHP_EOL;
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * Zusammenfassung der Instanz.
      *
      * @param string $Host Hostname oder IP-Adresse.
@@ -556,8 +582,9 @@ abstract class UPSBase extends IPSModuleStrict
      * @param string $Kind     Art des Wertes (Kind).
      * @param int    $Position Position der Variable.
      * @param bool   $Keep     false entfernt die Variable.
+     * @param array<string, string> $Texts Nur Text: Wert => englischer Text für die Anzeige. Andere Werte erscheinen unverändert.
      */
-    protected function MaintainKindVariable(string $Ident, string $Name, string $Kind, int $Position, bool $Keep): void
+    protected function MaintainKindVariable(string $Ident, string $Name, string $Kind, int $Position, bool $Keep, array $Texts = []): void
     {
         if (array_key_exists($Kind, Kind::Float)) {
             $Type = VARIABLETYPE_FLOAT;
@@ -573,7 +600,7 @@ abstract class UPSBase extends IPSModuleStrict
             $Presentation = $this->DateTimePresentation();
         } else {
             $Type = VARIABLETYPE_STRING;
-            $Presentation = [];
+            $Presentation = ($Texts === []) ? [] : $this->TextPresentation($Texts);
         }
         $this->MaintainVariable($Ident, $this->Translate($Name), $Type, $Presentation, $Position, $Keep);
     }
@@ -590,6 +617,8 @@ abstract class UPSBase extends IPSModuleStrict
         $Flags = [];
         if ($Status == ModuleState::Inactive) {
             $State = ['key' => 'Inactive', 'role' => 'neutral'];
+        } elseif ($Status == ModuleState::Standby) {
+            $State = ['key' => 'Standby', 'role' => 'neutral'];
         } elseif (isset($Errors[$Status])) {
             // Ohne aktuelle Antwort sind die Zustände der Statusvariablen nicht mehr belegt.
             $State = ['key' => $Errors[$Status], 'role' => 'error'];
@@ -738,6 +767,33 @@ abstract class UPSBase extends IPSModuleStrict
     }
 
     /**
+     * Wertanzeige für feste Texte: Der Wert bleibt, die Anzeige ist übersetzt.
+     *
+     * @param array<string, string> $Texts Wert => englischer Text.
+     *
+     * @return array Parameter der Darstellung.
+     */
+    protected function TextPresentation(array $Texts): array
+    {
+        $Options = [];
+        foreach ($Texts as $Value => $Text) {
+            $Color = self::TextColors[$Text] ?? -1;
+            $Options[] = [
+                'Value'       => (string) $Value,
+                'Caption'     => $this->Translate($Text),
+                'IconActive'  => false,
+                'IconValue'   => '',
+                'ColorActive' => $Color !== -1,
+                'ColorValue'  => $Color
+            ];
+        }
+        return [
+            'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+            'OPTIONS'      => json_encode($Options)
+        ];
+    }
+
+    /**
      * Darstellung der Zeitpunkte (Datum und Uhrzeit mit Sekunden).
      *
      * @return array Parameter der Darstellung.
@@ -766,6 +822,21 @@ abstract class UPSBase extends IPSModuleStrict
             'FORMAT'         => 2,
             'MILLISECONDS'   => false
         ];
+    }
+
+    /**
+     * Erste Abfrage nach dem Übernehmen der Konfiguration bzw. nach dem Kernelstart.
+     * Auf dem Slave einer Replikation im StandBy wird nichts gesendet. Beim Befördern ruft Symcon ApplyChanges
+     * für alle Instanzen im Status 106 auf, den Timer führt es bis dahin nicht aus.
+     */
+    private function StartQuery(): void
+    {
+        if ($this->IsReplicationStandby()) {
+            $this->SetStatus(ModuleState::Standby);
+            $this->PushTile();
+            return;
+        }
+        $this->RequestState();
     }
 
     /**

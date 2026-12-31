@@ -1,0 +1,28 @@
+{
+    "id": "{9FCF2F3F-0086-46A2-AC24-A9A9BD8B794A}",
+    "caption": "Query UPS",
+    "form": [],
+    "action": "UPSSNMP_RequestState($_IPS['TARGET']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{9281A600-8E0F-47EA-A5CF-18AE46B33B07}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Query UPS": "USV abfragen",
+            "Query {TARGET, object}": "{TARGET, object} abfragen",
+            "Queries the UPS immediately and updates the status variables.": "Fragt die USV sofort ab und aktualisiert die Statusvariablen."
+        }
+    },
+    "format": "Query {TARGET, object}",
+    "description": "Queries the UPS immediately and updates the status variables."
+}

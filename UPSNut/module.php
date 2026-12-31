@@ -3,20 +3,16 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/libs/UpsBase.php';
-require_once dirname(__DIR__) . '/libs/NutLib.php';
+require_once dirname(__DIR__) . '/libs/NutVariables.php';
 
-use UPS\Kind;
 use UPS\ModuleState;
 use UPS\NUT\Client;
 use UPS\NUT\Commands;
 use UPS\NUT\ConnectException;
 use UPS\NUT\Fields;
-use UPS\NUT\Group;
 use UPS\NUT\IncompleteException;
 use UPS\NUT\Property;
 use UPS\NUT\ServerException;
-use UPS\NUT\Status;
-use UPS\Variable;
 
 /**
  * @addtogroup UPS
@@ -28,7 +24,7 @@ use UPS\Variable;
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.01
+ * @version       1.02
  */
 
 /**
@@ -42,14 +38,7 @@ use UPS\Variable;
  */
 class UPSNut extends UPSBase
 {
-    /** Wörter aus `ups.status` je Zustand. */
-    private const StateWords = [
-        Variable::Online         => Status::Online,
-        Variable::OnBattery      => Status::OnBattery,
-        Variable::BatteryLow     => Status::BatteryLow,
-        Variable::ReplaceBattery => Status::ReplaceBattery,
-        Variable::Overload       => Status::Overload
-    ];
+    use \UPS\NUT\FieldVariables;
 
     /** Kommandos, die die Kachel anbietet: Kommando => [Beschriftung, Sicherheitsabfrage]. */
     private const TileCommands = [
@@ -192,11 +181,6 @@ class UPSNut extends UPSBase
         return 'NUT';
     }
 
-    protected function GetStatusTexts(): array
-    {
-        return Status::Texts;
-    }
-
     protected function GetDefaultPort(): int
     {
         return Client::DefaultPort;
@@ -205,21 +189,6 @@ class UPSNut extends UPSBase
     protected function GetModuleDir(): string
     {
         return __DIR__;
-    }
-
-    protected function GetSeries(): array
-    {
-        return Fields::Series;
-    }
-
-    protected function GetArchivePreset(): array
-    {
-        return Fields::ArchivePreset;
-    }
-
-    protected function GetTileRoles(): array
-    {
-        return Fields::Roles;
     }
 
     protected function GetErrorStates(): array
@@ -235,26 +204,6 @@ class UPSNut extends UPSBase
     {
         $Name = trim($this->ReadPropertyString(Property::UpsName));
         return (($Name == '') ? '' : $Name . '@') . parent::GetSummaryText($Host);
-    }
-
-    /**
-     * Messwerte für die Kachel: die Variablen der Gruppe Messwerte, die Leistung hinter der Auslastung.
-     *
-     * @return array<string, array{0: string, 1: string}> Ident => [Art, englischer Name]
-     */
-    protected function GetMeasurements(): array
-    {
-        $Result = [];
-        foreach (Fields::All as [$Ident, $Group, $Kind, $Name]) {
-            if ($Group != Group::Measurement) {
-                continue;
-            }
-            $Result[$Ident] = [$Kind, $Name];
-            if ($Ident == Fields::Roles[UPS\Role::Load]) {
-                $Result[Variable::Power] = [Kind::Watt, 'Power'];
-            }
-        }
-        return $Result;
     }
 
     /**
@@ -279,19 +228,6 @@ class UPSNut extends UPSBase
     protected function GetModuleTileTexts(): array
     {
         return array_merge(array_column(self::TileCommands, 0), array_column(self::TileCommands, 1));
-    }
-
-    /**
-     * Variablen entstehen erst, wenn der NUT-Server den Wert liefert.
-     * Vorhandene erhalten hier die aktuelle Darstellung; die einer abgeschalteten Gruppe werden entfernt.
-     */
-    protected function MaintainVariables(): void
-    {
-        foreach (Fields::All as $Name => [$Ident]) {
-            if ($this->FindIDForIdent($Ident) > 0) {
-                $this->MaintainField($Name, $this->IsFieldEnabled($Name));
-            }
-        }
     }
 
     /**
@@ -396,6 +332,7 @@ class UPSNut extends UPSBase
         $StatusText = isset($Data[Fields::UpsStatus]) ? trim($Data[Fields::UpsStatus]) : null;
         $this->WriteUpsConnection(false, '', 'The NUT server has current data from the UPS again.', $StatusText);
         $this->WriteData($Data);
+        $this->WriteSwitches($Data);
         return true;
     }
 
@@ -489,7 +426,7 @@ class UPSNut extends UPSBase
     private function ReadUpsList(): array
     {
         $Host = trim($this->ReadPropertyString(Property::Host));
-        if (($Host == '') || (IPS_GetKernelRunlevel() != KR_READY)) {
+        if (($Host == '') || (IPS_GetKernelRunlevel() != KR_READY) || $this->IsReplicationStandby()) {
             return [];
         }
         $Client = new Client($Host, $this->ReadPropertyInteger(Property::Port), self::FormTimeout);
@@ -501,53 +438,6 @@ class UPSNut extends UPSBase
         } finally {
             $Client->Close();
         }
-    }
-
-    /**
-     * Schreibt die Variablen einer vollständigen Antwort in die Statusvariablen.
-     *
-     * @param array<string, string> $Data Variable des NUT-Servers => Wert als Text.
-     */
-    private function WriteData(array $Data): void
-    {
-        if (isset($Data[Fields::UpsStatus])) {
-            $StatusText = $Data[Fields::UpsStatus];
-            $this->WriteStates(array_map(fn (string $Word): bool => Status::Has($StatusText, $Word), self::StateWords));
-        }
-
-        $Sample = [];
-        foreach ($Data as $Name => $Text) {
-            if (!array_key_exists($Name, Fields::All) || !$this->IsFieldEnabled($Name)) {
-                continue; // unbekannte Variablen ignorieren
-            }
-            $Value = $this->ConvertField($Name, $Text);
-            if ($Value === null) {
-                continue; // kein auswertbarer Wert: Variable unverändert lassen
-            }
-            $Ident = Fields::All[$Name][0];
-            if ($this->FindIDForIdent($Ident) == 0) {
-                $this->MaintainField($Name, true);
-            }
-            $this->SetValue($Ident, $Value);
-            if (is_float($Value) || is_int($Value)) {
-                $Sample[$Ident] = (float) $Value;
-            }
-        }
-        // Gemessene Wirkleistung, sonst berechnet aus Auslastung und Nennleistung (ups.realpower.nominal oder Eigenschaft)
-        if (is_numeric($Data[Fields::RealPower] ?? null)) {
-            $this->SetPowerDelivered(true);
-            $Power = $this->WritePowerValue(round((float) $Data[Fields::RealPower], 1));
-        } else {
-            $Power = $this->WritePower(
-                is_numeric($Data['ups.load'] ?? null) ? (float) $Data['ups.load'] : null,
-                is_numeric($Data['ups.realpower.nominal'] ?? null) ? (float) $Data['ups.realpower.nominal'] : null
-            );
-        }
-        if ($Power !== null) {
-            $Sample[Variable::Power] = $Power;
-        }
-        $this->AddSample($Sample);
-        $this->WriteSwitches($Data);
     }
 
     /**
@@ -638,6 +528,9 @@ class UPSNut extends UPSBase
      */
     private function RunCommand(string $Command, string $Parameter, bool $AllowCritical): bool
     {
+        if (!$this->CheckStandby()) {
+            return false;
+        }
         $Host = trim($this->ReadPropertyString(Property::Host));
         if ($Host == '') {
             echo $this->Translate('No host configured.') . PHP_EOL;
@@ -689,59 +582,6 @@ class UPSNut extends UPSBase
         }
         $this->SendDebug('Command', $Command . (($Parameter == '') ? '' : ' ' . $Parameter), 0);
         return true;
-    }
-
-    /**
-     * Wandelt den Text einer Variable des NUT-Servers in den Wert der Statusvariable.
-     *
-     * @param string $Name Variable des NUT-Servers.
-     * @param string $Text Wert als Text.
-     *
-     * @return float|int|string|null Der Wert, null wenn er nicht auswertbar ist.
-     */
-    private function ConvertField(string $Name, string $Text): mixed
-    {
-        $Kind = Fields::All[$Name][2];
-        $Text = trim($Text);
-        if (array_key_exists($Kind, Kind::Float)) {
-            return is_numeric($Text) ? (float) $Text * (Fields::All[$Name][4] ?? 1) : null;
-        }
-        if (array_key_exists($Kind, Kind::Integer) || ($Kind == Kind::Duration)) {
-            return is_numeric($Text) ? (int) round((float) $Text) : null;
-        }
-        return $Text;
-    }
-
-    /**
-     * Prüft, ob die Gruppe einer Variable angezeigt wird.
-     *
-     * @param string $Name Variable des NUT-Servers.
-     *
-     * @return bool true wenn die Statusvariable geführt wird.
-     */
-    private function IsFieldEnabled(string $Name): bool
-    {
-        $Group = Fields::All[$Name][1];
-        if ($Group == Group::Measurement) {
-            return true;
-        }
-        return $this->ReadPropertyBoolean(Group::Properties[$Group]);
-    }
-
-    /**
-     * Legt die Statusvariable einer Variable des NUT-Servers an, aktualisiert ihre Darstellung oder entfernt sie.
-     *
-     * @param string $Name Variable des NUT-Servers.
-     * @param bool   $Keep false entfernt die Variable.
-     */
-    private function MaintainField(string $Name, bool $Keep): void
-    {
-        [$Ident, , $Kind, $Caption] = Fields::All[$Name];
-        $Position = Variable::FirstFieldPosition + array_search($Name, array_keys(Fields::All));
-        if ($Position >= Variable::PowerPosition) {
-            $Position++; // Platz für die Leistung hinter der Auslastung
-        }
-        $this->MaintainKindVariable($Ident, $Caption, $Kind, $Position, $Keep);
     }
 }
 

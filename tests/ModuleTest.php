@@ -416,6 +416,28 @@ class ModuleTest extends TestCase
     }
 
     /**
+     * Das Ergebnis des Selbsttests behält den Wert von apcupsd, angezeigt wird der übersetzte Text mit Farbe bei Problemen.
+     */
+    public function testSelfTestPresentation(): void
+    {
+        $this->serve($this->statusLines(['SELFTEST' => 'BT']));
+        [$Iid] = $this->createInstance([]);
+        $this->assertSame('BT', $this->value($Iid, 'SELFTEST'));
+        $Presentation = IPS_GetVariable(IPS_GetObjectIDByIdent('SELFTEST', $Iid))['VariablePresentation'];
+        PresentationSchema::Check($this, 'SELFTEST', VARIABLETYPE_STRING, $Presentation);
+        $Options = array_column(json_decode($Presentation['OPTIONS'], true), null, 'Value');
+        $Locale = json_decode(file_get_contents(__DIR__ . '/../UPSApcupsd/locale.json'), true)['translations']['de'];
+        $Colors = ['OK' => -1, 'WN' => 0xFF8000, 'NG' => 0xFF0000, 'BT' => 0xFF0000, 'IP' => -1, 'NO' => -1, '??' => -1];
+        $this->assertSame(array_keys($Colors), array_keys($Options));
+        foreach ($Colors as $Value => $Color) {
+            $this->assertArrayHasKey(UPS\Apcupsd\SelfTest::Texts[$Value], $Locale);
+            $this->assertSame($this->intf($Iid)->Translate(UPS\Apcupsd\SelfTest::Texts[$Value]), $Options[$Value]['Caption']);
+            $this->assertSame($Color, $Options[$Value]['ColorValue'], $Value);
+            $this->assertSame($Color !== -1, $Options[$Value]['ColorActive'], $Value);
+        }
+    }
+
+    /**
      * Jede Darstellung darf nur Parameter verwenden, die die SDK-Doku für Darstellung und Variablentyp nennt,
      * und jede Variable trägt einen übersetzten Namen.
      */

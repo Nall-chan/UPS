@@ -1,0 +1,28 @@
+{
+    "id": "{D562650A-D381-4140-A800-0A277C40D215}",
+    "caption": "Stop self test",
+    "form": [],
+    "action": "UPSSNMP_StopBatteryTest($_IPS['TARGET']);",
+    "category": "target",
+    "restrictions": {
+        "objectType": [
+            1
+        ],
+        "moduleID": [
+            "{9281A600-8E0F-47EA-A5CF-18AE46B33B07}"
+        ],
+        "includeEnvironments": [
+            "TestCommands",
+            "Default"
+        ]
+    },
+    "locale": {
+        "de": {
+            "Stop self test": "Selbsttest abbrechen",
+            "Stop self test of {TARGET, object}": "Selbsttest von {TARGET, object} abbrechen",
+            "Stops the running self test of the UPS.": "Bricht den laufenden Selbsttest der USV ab."
+        }
+    },
+    "format": "Stop self test of {TARGET, object}",
+    "description": "Stops the running self test of the UPS."
+}
