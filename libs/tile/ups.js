@@ -2,12 +2,16 @@
    (Daten über die Aktion TileHistory: kurzer Zeitraum aus dem Puffer der Instanz, längere aus dem Archiv) und die
    Messwerte mit ihrem aktuellen Wert.
    Aufbau nach kachel-design.md: ab „wide“ zwei Spalten (links Zustand, rechts Graphen und Messwerte), Zeitraum als Chips.
+   Abweichung: Schmale, hohe Kacheln haben die eigene Stufe „tall“ (alles untereinander), sonst füllt ein einziger Graph die
+   ganze Höhe, obwohl Platz für alle Graphen und die Messwerte ist.
    Abweichung: Je Messwert ein eigener Graph, weil die Messwerte verschiedene Einheiten haben. */
 (function () {
   'use strict';
   const UPS = window.UPS;
   if (!UPS) return;
   const T = UPS.T, esc = UPS.esc;
+  // Ab dieser Höhe passen Kopfzeile, zwei Graphen und die ersten Messwerte untereinander
+  UPS.tallHeight = 380;
   const RANGE_TEXT = { '2h': '2 hours', '2d': '2 days', '30d': '30 days', '365d': '365 days' };
   // Skala der Graphen (viewBox), die Linie behält ihre Breite (vector-effect)
   const W = 1000, H = 100, PAD = 4;
@@ -181,13 +185,12 @@
   UPS.render = (data, size) => {
     if (!data || !data.state) return '<div class="empty">' + esc(T('No data')) + '</div>';
     if (size === 'mini') return kpi(data);
-    if (size === 'compact') {
-      const left = role(data, 'runtime');
-      return kpi(data, left ? '<span>' + esc(left.text) + '</span>' : '') + chips(data) + charts(data, 1);
-    }
-    return '<div class="cols"><div class="col side">' + kpi(data) + summary(data) + '</div>' +
-      '<div class="col main"><div class="group grow"><div class="ghead">' + chips(data) + '</div>' + charts(data, 0) + '</div>' +
-      valueList(data) + '</div></div>';
+    const left = role(data, 'runtime');
+    const head = () => kpi(data, left ? '<span>' + esc(left.text) + '</span>' : '');
+    if (size === 'compact') return head() + chips(data) + charts(data, 1);
+    const main = '<div class="group grow"><div class="ghead">' + chips(data) + '</div>' + charts(data, 0) + '</div>' + valueList(data);
+    if (size === 'tall') return head() + main;
+    return '<div class="cols"><div class="col side">' + kpi(data) + summary(data) + '</div><div class="col main">' + main + '</div></div>';
   };
   UPS.afterRender = () => requestHistory();
   UPS.onMessage = msg => {

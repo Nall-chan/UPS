@@ -222,12 +222,21 @@ button.row { width: 100%; text-align: left; }
 /* Kleine Kachel: Wert, Zeitraum und ein Graph; die Zeitachse entfällt zugunsten des Graphen */
 .size-compact .xaxis { display: none; }
 .size-compact .seg { flex: none; align-self: flex-start; }
-.size-compact .seg button { padding: 2px 7px; font-size: 11.5px; }
+.size-compact .seg button, .size-tall .seg button { padding: 2px 7px; font-size: 11.5px; }
 .side .tool { align-self: flex-start; }
 .kpi .big.text { font-size: clamp(18px, 8vmin, 34px); }
-.size-compact .kpi { flex: none; flex-direction: row; gap: 10px; justify-content: flex-start; padding-right: var(--corner); }
-.size-compact .kpi .big { font-size: 24px; }
+.size-compact .kpi, .size-tall .kpi { flex: none; flex-direction: row; gap: 10px; justify-content: flex-start; padding-right: var(--corner); }
+.size-compact .kpi .big, .size-tall .kpi .big { font-size: 24px; }
+.size-tall .channels .row { min-height: 30px; padding: 3px 8px; }
 .size-wide .kpi .sub .badge, .size-full .kpi .sub .badge { font-size: 13px; padding: 3px 12px; }
+
+/* Hochformat: Die Höhe eines Graphen richtet sich nach der Breite der Kachel, sonst wird er unnatürlich hoch. Werden es mehr
+   Graphen, schrumpfen sie bis zur Mindesthöhe; die Messwerte darunter behalten ihren Mindestplatz und bekommen den Rest. */
+@media (max-aspect-ratio: 1/1) {
+  .app:not(.size-compact) .group.grow, .app:not(.size-compact) .charts { flex: 0 1 auto; }
+  .app:not(.size-compact) .chart { flex: 0 1 max(110px, 30vw); }
+  .app:not(.size-compact) .group.channels { flex: 1 0 130px; max-height: none; }
+}
 
 /* USV: linke Spalte mit Kennzeichen, Balken (Akkuladung, Auslastung) und einzelnen Werten */
 .kpi .sub { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }

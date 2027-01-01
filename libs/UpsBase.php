@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       1.02
+ * @version       1.03
  */
 eval('declare(strict_types=1);namespace UPS {?>' . file_get_contents(__DIR__ . '/helper/DebugHelper.php') . '}');
 eval('declare(strict_types=1);namespace UPS {?>' . file_get_contents(__DIR__ . '/helper/BufferHelper.php') . '}');

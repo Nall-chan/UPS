@@ -74,6 +74,11 @@ Im Module Store von Symcon nach `USV Client` suchen (vollständiger Name) und da
 
 ### 2. Changelog
 
+**Version 1.03:**  
+
+- **Geändertes Verhalten:**  
+  - Kachel: Schmale, hohe Kacheln zeigen alle gewählten Verlaufsgraphen in passender Höhe und darunter die Liste der Messwerte, statt eines einzelnen Graphen über die ganze Höhe.  
+
 **Version 1.02:**  
 
 - **Neue Module:**  

@@ -360,6 +360,20 @@ class SourceTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/now - [\w.\[\]]*stamp/', $Js);
     }
 
+    public function testTallTileShowsChartsAndMeasurements(): void
+    {
+        // Schmale, hohe Kacheln: alle Graphen mit begrenzter Höhe und darunter die Messwerte
+        $Js = file_get_contents(__DIR__ . '/../libs/tile/ups.js');
+        $this->assertMatchesRegularExpression('/UPS\.tallHeight = \d+;/', $Js);
+        $this->assertStringContainsString("if (size === 'tall') return head() + main;", $Js);
+        $this->assertMatchesRegularExpression('/const main = .*charts\(data, 0\).*valueList\(data\);/', $Js);
+        $this->assertStringContainsString('h >= UPS.tallHeight', file_get_contents(__DIR__ . '/../libs/tile/tile.js'));
+        $this->assertMatchesRegularExpression(
+            '/@media \(max-aspect-ratio: 1\/1\) \{.*\.chart \{ flex: 0 1 max\(.*\.group\.channels \{ flex: 1 0 \d+px;/s',
+            file_get_contents(__DIR__ . '/../libs/tile/tile.css')
+        );
+    }
+
     public function testTileRules(): void
     {
         $Css = file_get_contents(__DIR__ . '/../libs/tile/tile.css');

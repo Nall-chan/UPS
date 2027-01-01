@@ -26,7 +26,7 @@ use UPS\Variable;
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.02
+ * @version       1.03
  */
 
 /**

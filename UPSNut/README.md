@@ -216,6 +216,7 @@ Die Instanz bringt eine eigene Kachel mit. Sie passt ihren Inhalt an die Größe
 
 - **Klein:** Akkuladung und Zustand der USV.
 - **Mittel:** zusätzlich die Restlaufzeit und der Verlaufsgraph eines Messwerts.
+- **Schmal und hoch:** Akkuladung, Zustand und Restlaufzeit, darunter die Verlaufsgraphen und die Liste aller Messwerte.
 - **Groß und maximiert:** links Akkuladung, Zustand, Auslastung, Restlaufzeit und Leistung, rechts die Verlaufsgraphen und die Liste aller Messwerte.
 
 ![Kachel 7 × 4](imgs/tile_instance_7x4.png)

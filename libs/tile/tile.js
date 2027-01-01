@@ -204,7 +204,9 @@
 
   // Größenstufe nach der Größe der Kachel; neu gezeichnet wird nur beim Wechsel der Stufe
   // Unter UPS.miniWidth/UPS.miniHeight nur die Kennzahl; das Modulskript kann die Schwelle erhöhen (z.B. Listen mit Filterleiste)
-  const stage = (w, h) => (w < (UPS.miniWidth || 250) || h < (UPS.miniHeight || 160)) ? 'mini' : (w >= 880 && h >= 520) ? 'full' : (w >= 560 && h >= 300) ? 'wide' : 'compact';
+  // Ab UPS.tallHeight zeigt eine schmale Kachel mit „tall“ den vollständigen Inhalt untereinander (nur, wenn das Modulskript sie setzt)
+  const stage = (w, h) => (w < (UPS.miniWidth || 250) || h < (UPS.miniHeight || 160)) ? 'mini' : (w >= 880 && h >= 520) ? 'full' : (w >= 560 && h >= 300) ? 'wide' :
+    (UPS.tallHeight && h >= UPS.tallHeight) ? 'tall' : 'compact';
   // Erst gezeichnet wird mit den ersten Daten (siehe unten); bis dahin nur die Größenstufe merken
   let ready = false;
   new ResizeObserver(() => {
